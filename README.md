@@ -49,7 +49,8 @@ against `SHA256SUMS` first.
 3. Edit `quantumx.json` and replace `YOUR_Q512_ADDRESS` with your Q512 wallet address.
 4. Run `./start-quantumx.sh` again to start mining.
 
-The Linux binary is statically linked, so it runs on any recent x86-64 distribution.
+The Linux binary is statically linked with musl libc, so it runs on any recent x86-64
+distribution, and host-name lookups do not depend on the host's glibc version.
 
 ## Configuration
 
@@ -75,15 +76,18 @@ The repository root is the miner source (xmrig-q512 v6.27.0-q512.1 plus the Quan
 The scripts below download and build the static dependencies (libuv 1.53.0, hwloc 2.15.0,
 OpenSSL 3.5.9) into a local `compile-*/deps-prefix` folder, then build the miner.
 
-### Linux x64 (static)
-Debian/Ubuntu prerequisites:
+### Linux x64 (static musl)
+Debian/Ubuntu prerequisites (host tools only; the musl cross compiler is downloaded by the script):
 ```
-sudo apt install -y build-essential cmake perl curl zlib1g-dev libzstd-dev
+sudo apt install -y build-essential cmake perl curl
 ```
 ```
 ./packaging/linux/build-quantumx.sh
 ```
-Output: `release-files/QuantumX-linux-x64/`
+Output: `release-files/QuantumX-linux-x64/`. The script downloads the musl.cc
+`x86_64-linux-musl-cross` toolchain (GCC 11.2.1, checked against a pinned SHA-256) and builds
+static musl versions of libuv, hwloc, OpenSSL, zlib and zstd. The result is fully static, with no
+program interpreter and no shared-library dependencies.
 
 ### Windows x64 (cross-compiled from Linux with MinGW-w64)
 Debian/Ubuntu prerequisites:

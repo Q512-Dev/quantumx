@@ -25,3 +25,9 @@ Changes from xmrig-q512 v6.27.0-q512.1 (branding only; no changes to the rx/q512
 - --help text for --donate-level corrected to "default 0% in this build (minimum 0%)"
   (src/core/config/usage.h). The donate level itself is unchanged: default 0, minimum 0.
 - Added QuantumX launchers, example configuration and build scripts under packaging/.
+
+Linux binary rebuild (December 2026): the Linux x64 binary is now built fully static with musl libc
+instead of static glibc. The first Linux build used static glibc, which loads the host's NSS
+modules when resolving pool host names and could crash on hosts with a different glibc version.
+No source-code changes; only the Linux build script changed (packaging/linux/build-quantumx.sh).
+The Windows build is unchanged.

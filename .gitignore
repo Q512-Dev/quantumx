@@ -9,5 +9,6 @@ scripts/deps
 
 # QuantumX build outputs (not committed)
 /compile-linux/
+/compile-linux-musl/
 /compile-win/
 /release-files/
