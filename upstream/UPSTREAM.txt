@@ -1,0 +1,6 @@
+Upstream: https://github.com/koboldpool/xmrig-q512
+Release: v6.27.0-q512.1
+Release commit: 1d3d9ce
+Algorithm: rx/q512
+Engine: XMRig 6.27.0 fork, CPU-only
+Upstream release notes state donation level 0.

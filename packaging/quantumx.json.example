@@ -1,0 +1,59 @@
+{
+    "api": {
+        "id": null,
+        "worker-id": null
+    },
+    "http": {
+        "enabled": false,
+        "host": "127.0.0.1",
+        "port": 18088,
+        "access-token": null,
+        "restricted": true
+    },
+    "autosave": true,
+    "background": false,
+    "colors": true,
+    "title": true,
+    "cpu": {
+        "enabled": true,
+        "huge-pages": true,
+        "huge-pages-jit": false,
+        "hw-aes": null,
+        "priority": null,
+        "memory-pool": true,
+        "yield": true,
+        "asm": "auto"
+    },
+    "opencl": {
+        "enabled": false,
+        "cache": true
+    },
+    "cuda": {
+        "enabled": false,
+        "loader": null,
+        "nvml": false
+    },
+    "pools": [
+        {
+            "algo": "rx/q512",
+            "coin": null,
+            "url": "q512.koboldpool.com:3880",
+            "user": "YOUR_Q512_ADDRESS.quantumx01",
+            "pass": "x",
+            "rig-id": "quantumx01",
+            "keepalive": true,
+            "tls": false,
+            "daemon": false
+        }
+    ],
+    "print-time": 60,
+    "health-print-time": 60,
+    "dmi": true,
+    "retries": 5,
+    "retry-pause": 5,
+    "donate-level": 0,
+    "donate-over-proxy": 0,
+    "log-file": "quantumx.log",
+    "syslog": false,
+    "verbose": 0
+}

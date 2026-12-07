@@ -1,0 +1,120 @@
+diff --git a/NOTICE b/NOTICE
+new file mode 100644
+index 0000000..61eccf5
+--- /dev/null
++++ b/NOTICE
+@@ -0,0 +1,12 @@
++xmrig-q512 is a modified version of XMRig 6.27.0 (https://github.com/xmrig/xmrig),
++made by Kobold Pool in December 2026. XMRig is licensed under the GNU GPL v3 (see LICENSE);
++this modified version is released under the same licence.
++
++Changes from upstream XMRig v6.27.0:
++- New algorithm "rx/q512" (alias "q512") for the Q512 coin: RandomX rx/0 hashed over the
++  121-byte Q512 block header. The miner writes its 4-byte nonce at bytes 80..83; bytes
++  84..87 are set by the pool and left untouched. The RandomX key is always the 23-byte
++  string "Q512-RandomX-Mainnet-v1"; the pool's seed_hash is ignored for this algorithm.
++  (src/base/crypto/Algorithm.h, src/base/crypto/Algorithm.cpp, src/base/net/stratum/Job.cpp)
++- Default and minimum donate level set to 0 (src/donate.h).
++- CPU backend only: rx/q512 is not supported by the OpenCL or CUDA backends.
+diff --git a/src/base/crypto/Algorithm.cpp b/src/base/crypto/Algorithm.cpp
+index 433697a..27ac8c7 100644
+--- a/src/base/crypto/Algorithm.cpp
++++ b/src/base/crypto/Algorithm.cpp
+@@ -83,6 +83,7 @@ const char *Algorithm::kRX_ARQ          = "rx/arq";
+ const char *Algorithm::kRX_GRAFT        = "rx/graft";
+ const char *Algorithm::kRX_SFX          = "rx/sfx";
+ const char *Algorithm::kRX_YADA         = "rx/yada";
++const char *Algorithm::kRX_Q512         = "rx/q512";
+ #endif
+ 
+ #ifdef XMRIG_ALGO_ARGON2
+@@ -150,6 +151,7 @@ static const std::map<uint32_t, const char *> kAlgorithmNames = {
+     ALGO_NAME(RX_GRAFT),
+     ALGO_NAME(RX_SFX),
+     ALGO_NAME(RX_YADA),
++    ALGO_NAME(RX_Q512),
+ #   endif
+ 
+ #   ifdef XMRIG_ALGO_ARGON2
+@@ -267,6 +269,7 @@ static const std::map<const char *, Algorithm::Id, aliasCompare> kAlgorithmAlias
+                                     ALGO_ALIAS(RX_SFX,          "randomsfx"),
+     ALGO_ALIAS_AUTO(RX_YADA),       ALGO_ALIAS(RX_YADA,         "randomx/yada"),
+                                     ALGO_ALIAS(RX_YADA,         "randomyada"),
++    ALGO_ALIAS_AUTO(RX_Q512),       ALGO_ALIAS(RX_Q512,         "q512"),
+ #   endif
+ 
+ #   ifdef XMRIG_ALGO_ARGON2
+@@ -354,7 +357,7 @@ std::vector<xmrig::Algorithm> xmrig::Algorithm::all(const std::function<bool(con
+         CN_HEAVY_0, CN_HEAVY_TUBE, CN_HEAVY_XHV,
+         CN_PICO_0, CN_PICO_TLO,
+         CN_UPX2,
+-        RX_0, RX_V2, RX_WOW, RX_ARQ, RX_GRAFT, RX_SFX, RX_YADA,
++        RX_0, RX_V2, RX_WOW, RX_ARQ, RX_GRAFT, RX_SFX, RX_YADA, RX_Q512,
+         AR2_CHUKWA, AR2_CHUKWA_V2, AR2_WRKZ,
+         KAWPOW_RVN,
+         GHOSTRIDER_RTM
+diff --git a/src/base/crypto/Algorithm.h b/src/base/crypto/Algorithm.h
+index 1dc8052..2b86c88 100644
+--- a/src/base/crypto/Algorithm.h
++++ b/src/base/crypto/Algorithm.h
+@@ -79,6 +79,7 @@ public:
+         RX_GRAFT        = 0x72151267,   // "rx/graft"         RandomGRAFT (Graft).
+         RX_SFX          = 0x72151273,   // "rx/sfx"           RandomSFX (Safex Cash).
+         RX_YADA         = 0x72151279,   // "rx/yada"          RandomYada (YadaCoin).
++        RX_Q512         = 0x72151271,   // "rx/q512"          RandomX rx/0 with Q512 header (121-byte blob, nonce at 80, fixed key).
+         AR2_CHUKWA      = 0x61130000,   // "argon2/chukwa"    Argon2id (Chukwa).
+         AR2_CHUKWA_V2   = 0x61140000,   // "argon2/chukwav2"  Argon2id (Chukwa v2).
+         AR2_WRKZ        = 0x61120000,   // "argon2/wrkz"      Argon2id (WRKZ)
+@@ -146,6 +147,7 @@ public:
+     static const char *kRX_GRAFT;
+     static const char *kRX_SFX;
+     static const char *kRX_YADA;
++    static const char *kRX_Q512;
+ #   endif
+ 
+ #   ifdef XMRIG_ALGO_ARGON2
+diff --git a/src/base/net/stratum/Job.cpp b/src/base/net/stratum/Job.cpp
+index c152761..ce6f4ee 100644
+--- a/src/base/net/stratum/Job.cpp
++++ b/src/base/net/stratum/Job.cpp
+@@ -94,6 +94,14 @@ bool xmrig::Job::setBlob(const char *blob)
+ 
+ bool xmrig::Job::setSeedHash(const char *hash)
+ {
++    // Q512: the RandomX key is fixed for the whole chain (23 bytes); the pool's seed_hash is ignored.
++    if (algorithm() == Algorithm::RX_Q512) {
++        static const char kQ512Key[] = "Q512-RandomX-Mainnet-v1";
++        m_seed.assign(kQ512Key, kQ512Key + sizeof(kQ512Key) - 1);
++
++        return true;
++    }
++
+     if (!hash || (strlen(hash) != kMaxSeedSize * 2)) {
+         return false;
+     }
+@@ -169,6 +177,10 @@ size_t xmrig::Job::nonceOffset() const
+         return 147;
+     }
+ 
++    if (algorithm() == Algorithm::RX_Q512) {
++        return 80; // Q512 header: u64 nonce at 80..87, XMRig rolls 80..83, the pool owns 84..87
++    }
++
+     return 39;
+ }
+ 
+diff --git a/src/donate.h b/src/donate.h
+index 206b1b8..14cdf9e 100644
+--- a/src/donate.h
++++ b/src/donate.h
+@@ -37,8 +37,8 @@
+  * If you plan on changing donations to 0%, please consider making a one-off donation to my wallet:
+  * XMR: 48edfHu7V9Z84YzzMa6fUueoELZ9ZRXq9VetWzYGzKt52XU5xvqgzYnDK9URnRoJMk1j8nLwEVsaSWJ4fhdUyZijBGUicoD
+  */
+-constexpr const int kDefaultDonateLevel = 1;
+-constexpr const int kMinimumDonateLevel = 1;
++constexpr const int kDefaultDonateLevel = 0;
++constexpr const int kMinimumDonateLevel = 0;
+ 
+ 
+ #endif // XMRIG_DONATE_H
