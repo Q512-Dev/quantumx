@@ -70,6 +70,42 @@ distribution, and host-name lookups do not depend on the host's glibc version.
 
 Do not expose the HTTP API to the public internet.
 
+## Windows Defender / antivirus
+
+Windows Defender and other antivirus programs commonly flag XMRig-based miners, and QuantumX is
+built on XMRig. These are generic coin-miner detections that match mining software in general, so
+they are false positives, not a sign that something was added to the miner.
+
+Before you allow the file, check that it is the real release:
+1. Download `QuantumX-1.0.0-windows-x64.zip` and `SHA256SUMS` from the release page.
+2. In PowerShell, run `Get-FileHash .\QuantumX-1.0.0-windows-x64.zip` and compare the hash with
+   the one in `SHA256SUMS`. Only continue if they match.
+
+If you trust the file after checking the hash, the suggested way to keep it is a dedicated folder
+exclusion:
+1. Create a folder such as `C:\QuantumX` and keep only the miner files there.
+2. In Windows Security, open **Virus & threat protection**, then **Manage settings** (under
+   Virus & threat protection settings), then **Add or remove exclusions**, then **Add an exclusion**,
+   then **Folder**, and pick `C:\QuantumX`.
+3. Extract the zip into that folder.
+
+Do not turn off real-time protection for the whole system; a folder exclusion keeps protection on
+everywhere else.
+
+## Tested
+
+- **Windows 10/11 x64:** shares accepted on a community pool.
+- **Ubuntu x64:** shares accepted on a community pool, connecting by host name.
+
+The Linux binary is the static musl build (see "Building from source").
+
+## MSR mod
+
+The RandomX MSR mod can raise hashrate. It needs Administrator rights on Windows and root on
+Linux. On Linux it is also blocked when Secure Boot lockdown is active. If the MSR mod cannot be
+applied, the miner prints `FAILED TO APPLY MSR MOD, HASHRATE WILL BE LOW` and keeps mining
+normally, just a bit slower. This is harmless.
+
 ## Building from source
 
 The repository root is the miner source (xmrig-q512 v6.27.0-q512.1 plus the QuantumX branding).
