@@ -252,23 +252,8 @@ static const std::map<const char *, Algorithm::Id, aliasCompare> kAlgorithmAlias
 #   endif
 
 #   ifdef XMRIG_ALGO_RANDOMX
-    ALGO_ALIAS_AUTO(RX_0),          ALGO_ALIAS(RX_0,            "randomx/0"),
-                                    ALGO_ALIAS(RX_0,            "randomx/test"),
-                                    ALGO_ALIAS(RX_0,            "rx/test"),
-                                    ALGO_ALIAS(RX_0,            "randomx"),
-                                    ALGO_ALIAS(RX_0,            "rx"),
-    ALGO_ALIAS_AUTO(RX_V2),         ALGO_ALIAS(RX_V2,           "randomx/v2"),
-                                    ALGO_ALIAS(RX_V2,           "rx/v2"),
-    ALGO_ALIAS_AUTO(RX_WOW),        ALGO_ALIAS(RX_WOW,          "randomx/wow"),
-                                    ALGO_ALIAS(RX_WOW,          "randomwow"),
-    ALGO_ALIAS_AUTO(RX_ARQ),        ALGO_ALIAS(RX_ARQ,          "randomx/arq"),
-                                    ALGO_ALIAS(RX_ARQ,          "randomarq"),
-    ALGO_ALIAS_AUTO(RX_GRAFT),      ALGO_ALIAS(RX_GRAFT,        "randomx/graft"),
-                                    ALGO_ALIAS(RX_GRAFT,        "randomgraft"),
-    ALGO_ALIAS_AUTO(RX_SFX),        ALGO_ALIAS(RX_SFX,          "randomx/sfx"),
-                                    ALGO_ALIAS(RX_SFX,          "randomsfx"),
-    ALGO_ALIAS_AUTO(RX_YADA),       ALGO_ALIAS(RX_YADA,         "randomx/yada"),
-                                    ALGO_ALIAS(RX_YADA,         "randomyada"),
+    // QuantumX: only rx/q512 can be selected. The other RandomX variants (rx/0, rx/v2, rx/wow, ...)
+    // are no longer accepted as algorithm names, so "-a rx/0" or a job "algo":"rx/0" is refused.
     ALGO_ALIAS_AUTO(RX_Q512),       ALGO_ALIAS(RX_Q512,         "q512"),
 #   endif
 

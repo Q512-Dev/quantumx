@@ -58,6 +58,7 @@ public:
     inline bool isDMI() const                   { return m_dmi; }
     inline bool isSubmit() const                { return m_submit; }
     inline const Algorithm &algorithm() const   { return m_algorithm; }
+    inline const String &refusedAlgo() const    { return m_refusedAlgo; }
     inline const String &id() const             { return m_id; }
     inline const String &seed() const           { return m_seed; }
     inline const String &token() const          { return m_token; }
@@ -81,6 +82,8 @@ private:
     uint32_t m_size;
     uint32_t m_rotation;
     uint64_t m_hash = 0;
+    String m_refusedAlgo; // QuantumX: non-Q512 benchmark algorithm requested (empty = none)
+
 };
 
 

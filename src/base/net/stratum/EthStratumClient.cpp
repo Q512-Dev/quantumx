@@ -23,6 +23,7 @@
 
 
 #include "base/net/stratum/EthStratumClient.h"
+#include "quantumx/Q512Only.h"
 #include "3rdparty/libethash/endian.h"
 #include "3rdparty/rapidjson/document.h"
 #include "3rdparty/rapidjson/error/en.h"
@@ -378,7 +379,10 @@ void xmrig::EthStratumClient::parseNotification(const char *method, const rapidj
             job.setHeight(arr[5].GetUint64());
         }
 
-        bool ok = true;
+        bool ok = quantumxIsQ512(algo); // QuantumX: only rx/q512.
+        if (!ok && !isQuiet()) {
+            quantumxLogPoolAlgoRefused(url(), quantumxAlgoText(algo, nullptr));
+        }
         m_listener->onVerifyAlgorithm(this, algo, &ok);
 
         if (!ok) {

@@ -20,6 +20,7 @@
 
 
 #include "base/net/stratum/SelfSelectClient.h"
+#include "quantumx/Q512Only.h"
 #include "3rdparty/rapidjson/document.h"
 #include "3rdparty/rapidjson/error/en.h"
 #include "base/io/json/Json.h"
@@ -144,6 +145,12 @@ bool xmrig::SelfSelectClient::parseResponse(int64_t id, rapidjson::Value &result
             Cvt::fromHex(&blobVersion, 1, blobData, 2);
         }
         m_job.setAlgorithm(pool().coin().algorithm(blobVersion));
+    }
+
+    // QuantumX: only rx/q512.
+    if (!quantumxIsQ512(m_job.algorithm())) {
+        quantumxLogPoolAlgoRefused(pool().daemon().url().data(), quantumxAlgoText(m_job.algorithm(), nullptr));
+        return false;
     }
 
     if (!m_job.setBlob(blobData)) {

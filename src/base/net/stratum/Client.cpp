@@ -34,6 +34,7 @@
 
 
 #include "base/net/stratum/Client.h"
+#include "quantumx/Q512Only.h"
 #include "3rdparty/rapidjson/document.h"
 #include "3rdparty/rapidjson/error/en.h"
 #include "3rdparty/rapidjson/stringbuffer.h"
@@ -388,12 +389,22 @@ bool xmrig::Client::parseJob(const rapidjson::Value &params, int *code)
     if (algo) {
         job.setAlgorithm(algo);
     }
-    else if (m_pool.coin().isValid()) {
+    else if (m_pool.coin().isValid() && quantumxIsQ512(m_pool.coin().algorithm())) {
         uint8_t blobVersion = 0;
         if (blobData) {
             Cvt::fromHex(&blobVersion, 1, blobData, 2);
         }
         job.setAlgorithm(m_pool.coin().algorithm(blobVersion));
+    }
+
+    // QuantumX: only rx/q512. A pool can pick the algorithm per job/login result.
+    if (!quantumxIsQ512(job.algorithm())) {
+        if (!isQuiet()) {
+            quantumxLogPoolAlgoRefused(tag(), quantumxAlgoText(job.algorithm(), algo));
+        }
+
+        *code = 6;
+        return false;
     }
 
 #   ifdef XMRIG_FEATURE_HTTP

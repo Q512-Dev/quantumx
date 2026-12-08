@@ -22,11 +22,11 @@ VS_VERSION_INFO VERSIONINFO
       BEGIN
         VALUE "CompanyName",      APP_SITE
         VALUE "FileDescription",  APP_DESC
-        VALUE "FileVersion",      "1.0.0"
+        VALUE "FileVersion",      "1.0.1"
         VALUE "LegalCopyright",   APP_COPYRIGHT
         VALUE "OriginalFilename", "QuantumX.exe"
         VALUE "ProductName",      APP_NAME
-        VALUE "ProductVersion",   "1.0.0"
+        VALUE "ProductVersion",   "1.0.1"
       END
     END
     BLOCK "VarFileInfo"

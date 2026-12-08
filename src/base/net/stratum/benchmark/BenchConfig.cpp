@@ -17,6 +17,7 @@
  */
 
 #include "base/net/stratum/benchmark/BenchConfig.h"
+#include "quantumx/Q512Only.h"
 #include "3rdparty/fmt/core.h"
 #include "3rdparty/rapidjson/document.h"
 #include "base/io/json/Json.h"
@@ -71,7 +72,14 @@ xmrig::BenchConfig::BenchConfig(uint32_t size, const String &id, const rapidjson
         && f != Algorithm::GHOSTRIDER
 #       endif
         )) {
-        m_algorithm = Algorithm::RX_0;
+        // QuantumX: the benchmark defaults to rx/q512 (it used to default to rx/0).
+        m_algorithm = Algorithm::RX_Q512;
+    }
+
+    // QuantumX: only rx/q512. Remember a requested non-Q512 algorithm so the benchmark can refuse it.
+    const char *requested = Json::getString(object, kAlgo);
+    if (!quantumxIsQ512(m_algorithm) || (requested && requested[0] != '\0' && !quantumxIsQ512(Algorithm(requested)))) {
+        m_refusedAlgo = (requested && requested[0] != '\0') ? requested : m_algorithm.name();
     }
 
     const char *hash = Json::getString(object, kHash);

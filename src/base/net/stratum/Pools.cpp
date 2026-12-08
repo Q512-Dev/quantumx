@@ -24,6 +24,9 @@
 
 
 #include "base/net/stratum/Pools.h"
+#include "base/crypto/Algorithm.h"
+#include "base/io/json/Json.h"
+#include "quantumx/Q512Only.h"
 #include "3rdparty/rapidjson/document.h"
 #include "base/io/log/Log.h"
 #include "base/kernel/interfaces/IJsonReader.h"
@@ -154,6 +157,21 @@ void xmrig::Pools::load(const IJsonReader &reader)
 
         Pool pool(value);
         if (pool.isValid()) {
+            // QuantumX: force rx/q512 whatever "algo"/"coin" the configuration says.
+            const char *configuredAlgo = Json::getString(value, Pool::kAlgo);
+            if (configuredAlgo && configuredAlgo[0] != '\0' && !quantumxIsQ512(Algorithm(configuredAlgo))) {
+                quantumxLogConfigAlgoForced("pool \"algo\"", configuredAlgo);
+            }
+
+            const char *configuredCoin = Json::getString(value, Pool::kCoin);
+            if (configuredCoin && configuredCoin[0] != '\0' && !(pool.coin().isValid() && quantumxIsQ512(pool.coin().algorithm()))) {
+                quantumxLogConfigAlgoForced("pool \"coin\"", configuredCoin);
+            }
+
+            pool.setAlgo(Algorithm::RX_Q512);
+            if (pool.coin().isValid()) {
+                pool.setCoin(Coin());
+            }
             m_data.push_back(std::move(pool));
         }
     }

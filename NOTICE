@@ -11,7 +11,7 @@ Changes from upstream XMRig v6.27.0:
 - Default and minimum donate level set to 0 (src/donate.h).
 - CPU backend only: rx/q512 is not supported by the OpenCL or CUDA backends.
 
-QuantumX 1.0.0 is a branded distribution of xmrig-q512 v6.27.0-q512.1
+QuantumX 1.0.1 is a branded distribution of xmrig-q512 v6.27.0-q512.1
 (https://github.com/koboldpool/xmrig-q512/releases/tag/v6.27.0-q512.1), released under the
 same GNU GPL v3 licence. QuantumX is an independent distribution name; it is not an official
 XMRig or Kobold Pool product.
@@ -31,3 +31,19 @@ instead of static glibc. The first Linux build used static glibc, which loads th
 modules when resolving pool host names and could crash on hosts with a different glibc version.
 No source-code changes; only the Linux build script changed (packaging/linux/build-quantumx.sh).
 The Windows build is unchanged.
+
+QuantumX 1.0.1 (December 2026): rx/q512-only enforcement.
+- Version shown in the banner, --version output and Windows version resource changed to 1.0.1.
+- Runtime: a stratum job notification or login result whose algorithm is not rx/q512 is refused.
+  QuantumX logs "QuantumX: pool sent non-Q512 algo <algo>, refusing" and closes the connection
+  (src/base/net/stratum/Client.cpp). The same check is applied to the daemon, self-select and
+  eth-stratum job paths, and Network::onJob drops any non-rx/q512 job before it reaches the miner.
+- Runtime: pool "algo"/"coin" values from the configuration are forced to rx/q512, with a warning
+  if they named something else (src/base/net/stratum/Pools.cpp). The login request advertises only
+  rx/q512 (src/net/Network.cpp).
+- Offline benchmark: defaults to rx/q512 and refuses any other algorithm (src/base/net/stratum/benchmark/).
+- Build time: CryptoNight-Lite/Heavy/Pico/UPX2, Argon2, KawPow and GhostRider are disabled by default
+  (CMakeLists.txt and packaging/*/build-quantumx.sh). The RandomX variants other than rx/q512
+  (rx/0, rx/v2, rx/wow, ...) are removed from the algorithm-name table (src/base/crypto/Algorithm.cpp).
+- New header src/quantumx/Q512Only.h with the shared check and log messages.
+The RandomX / rx/q512 hashing code is unchanged.

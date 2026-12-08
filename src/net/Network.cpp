@@ -22,6 +22,7 @@
 #endif
 
 #include "net/Network.h"
+#include "quantumx/Q512Only.h"
 #include "3rdparty/rapidjson/document.h"
 #include "backend/common/Tags.h"
 #include "base/io/log/Log.h"
@@ -165,6 +166,12 @@ void xmrig::Network::onConfigChanged(Config *config, Config *previousConfig)
 
 void xmrig::Network::onJob(IStrategy *strategy, IClient *client, const Job &job, const rapidjson::Value &)
 {
+    // QuantumX: last line of defence. No job for any algorithm other than rx/q512 reaches the miner.
+    if (!quantumxIsQ512(job.algorithm())) {
+        quantumxLogPoolAlgoRefused(Tags::network(), quantumxAlgoText(job.algorithm(), nullptr));
+        return;
+    }
+
     if (m_donate && m_donate->isActive() && m_donate != strategy) {
         return;
     }
@@ -184,25 +191,15 @@ void xmrig::Network::onJobResult(const JobResult &result)
 }
 
 
-void xmrig::Network::onLogin(IStrategy *, IClient *client, rapidjson::Document &doc, rapidjson::Value &params)
+void xmrig::Network::onLogin(IStrategy *, IClient *, rapidjson::Document &doc, rapidjson::Value &params)
 {
     using namespace rapidjson;
     auto &allocator = doc.GetAllocator();
 
-    Algorithms algorithms     = m_controller->miner()->algorithms();
-    const Algorithm algorithm = client->pool().algorithm();
-    if (algorithm.isValid()) {
-        const size_t index = static_cast<size_t>(std::distance(algorithms.begin(), std::find(algorithms.begin(), algorithms.end(), algorithm)));
-        if (index > 0 && index < algorithms.size()) {
-            std::swap(algorithms[0], algorithms[index]);
-        }
-    }
-
     Value algo(kArrayType);
 
-    for (const auto &a : algorithms) {
-        algo.PushBack(StringRef(a.name()), allocator);
-    }
+    // QuantumX: only advertise rx/q512 to the pool.
+    algo.PushBack(StringRef(Algorithm(Algorithm::RX_Q512).name()), allocator);
 
     params.AddMember("algo", algo, allocator);
 }

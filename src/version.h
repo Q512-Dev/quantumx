@@ -12,7 +12,7 @@
 #define APP_ID        "QuantumX"
 #define APP_NAME      "QuantumX"
 #define APP_DESC      "QuantumX Q512 CPU miner (based on XMRig 6.27.0 + rx/q512 by Kobold Pool)"
-#define APP_VERSION   "1.0.0 (based on XMRig 6.27.0 + rx/q512 by Kobold Pool)"
+#define APP_VERSION   "1.0.1 (based on XMRig 6.27.0 + rx/q512 by Kobold Pool)"
 #define APP_DOMAIN    "xmrig.com"
 #define APP_SITE      "www.xmrig.com"
 #define APP_COPYRIGHT "Copyright (C) 2016-2026 xmrig.com"
@@ -20,7 +20,7 @@
 
 #define APP_VER_MAJOR  1
 #define APP_VER_MINOR  0
-#define APP_VER_PATCH  0
+#define APP_VER_PATCH  1
 
 #ifdef _MSC_VER
 #   if (_MSC_VER >= 1950)

@@ -17,6 +17,8 @@
  */
 
 #include "base/net/stratum/benchmark/BenchClient.h"
+#include "quantumx/Q512Only.h"
+#include <cstdlib>
 #include "3rdparty/fmt/core.h"
 #include "3rdparty/rapidjson/document.h"
 #include "backend/common/benchmark/BenchState.h"
@@ -83,6 +85,13 @@ xmrig::BenchClient::BenchClient(const std::shared_ptr<BenchConfig> &benchmark, I
 #   endif
 
     m_job.setAlgorithm(m_benchmark->algorithm());
+
+    // QuantumX: only rx/q512. Refuse a benchmark for any other algorithm.
+    if (!m_benchmark->refusedAlgo().isEmpty()) {
+        LOG_ERR(RED("QuantumX: ") RED_BOLD("%s") RED(" refused; QuantumX only mines rx/q512"), m_benchmark->refusedAlgo().data());
+        std::exit(1);
+    }
+
     m_job.setBlob(blob.data());
     m_job.setDiff(std::numeric_limits<uint64_t>::max());
     m_job.setHeight(1);
@@ -337,6 +346,14 @@ void xmrig::BenchClient::onGetReply(const rapidjson::Value &value)
     BenchState::setSize(Json::getUint(value, BenchConfig::kSize));
 
     m_job.setAlgorithm(Json::getString(value, BenchConfig::kAlgo));
+
+    // QuantumX: only rx/q512.
+    if (!quantumxIsQ512(m_job.algorithm())) {
+        const char *requested = Json::getString(value, BenchConfig::kAlgo);
+        LOG_ERR(RED("QuantumX: ") RED_BOLD("%s") RED(" refused; QuantumX only mines rx/q512"), requested ? requested : "unknown");
+        std::exit(1);
+    }
+
     setSeed(Json::getString(value, BenchConfig::kSeed));
 
     start();

@@ -27,6 +27,7 @@
 
 
 #include "base/net/stratum/DaemonClient.h"
+#include "quantumx/Q512Only.h"
 #include "3rdparty/rapidjson/document.h"
 #include "3rdparty/rapidjson/error/en.h"
 #include "base/io/json/Json.h"
@@ -525,6 +526,16 @@ bool xmrig::DaemonClient::parseJob(const rapidjson::Value &params, int *code)
 
     if (m_coin.isValid()) {
         job.setAlgorithm(m_coin.algorithm(m_blocktemplate.majorVersion()));
+    }
+
+    // QuantumX: only rx/q512.
+    if (!quantumxIsQ512(job.algorithm())) {
+        if (!isQuiet()) {
+            quantumxLogPoolAlgoRefused(tag(), quantumxAlgoText(job.algorithm(), nullptr));
+        }
+
+        *code = 6;
+        return false;
     }
 
     if (!job.setBlob(m_blockhashingblob)) {
